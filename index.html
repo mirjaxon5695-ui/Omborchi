@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hisob-kitob</title>
+<style>
+:root{--bg:#f4f4f1;--card:#fff;--tx:#161616;--mut:#7a7a74;--ac:#1f6feb;--in:#15803d;--out:#c0262d;--bd:#e5e5e0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e0e0f;--card:#1a1a1c;--tx:#eee;--mut:#999;--ac:#5b9dff;--in:#4ade80;--out:#f87171;--bd:#2c2c2f}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.35 system-ui,sans-serif;padding-bottom:90px}
+main{max-width:640px;margin:auto;padding:12px}
+h2{margin:6px 2px 12px;font-size:22px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.c h4{margin:0 0 8px;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.gr{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gr .c{margin:0}.gr{margin-bottom:12px}
+.big{font-size:22px;font-weight:700}
+.in{color:var(--in)}.out{color:var(--out)}.mut{color:var(--mut)}
+.it{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--bd);cursor:pointer}
+.it:first-child{border-top:0}.it small{display:block;color:var(--mut)}
+.it>div:last-child{text-align:right;white-space:nowrap}
+input,select,textarea{width:100%;font:inherit;padding:11px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);margin-top:4px}
+label{display:block;margin-bottom:10px;font-size:13px;color:var(--mut)}
+.row{display:flex;gap:8px;margin-bottom:10px}.row>*{flex:1;min-width:0}
+.b{font:inherit;font-weight:600;border:0;border-radius:10px;padding:12px;background:var(--ac);color:#fff;cursor:pointer}
+.b.g{background:var(--bd);color:var(--tx)}.b.d{background:var(--out)}
+.s{font:inherit;font-size:13px;border:1px solid var(--bd);background:none;color:var(--tx);border-radius:8px;padding:5px 9px;margin-left:4px;cursor:pointer}
+.fab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;border:0;background:var(--ac);color:#fff;font-size:30px;box-shadow:0 4px 14px #0004;z-index:5}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px);z-index:6}
+nav button{flex:1;border:0;background:none;color:var(--mut);padding:8px 2px;font-size:11px;cursor:pointer}
+nav button span{display:block;font-size:20px}nav button.on{color:var(--ac);font-weight:700}
+.ov{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;z-index:10}.ov.on{display:flex}
+.sh{background:var(--card);width:100%;max-width:640px;margin:auto;max-height:90%;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.sh h3{margin:0 0 6px}
+#st{position:fixed;top:calc(6px + env(safe-area-inset-top,0px));right:12px;font-size:12px;color:var(--mut);z-index:4}
+.tag{font-size:11px;background:var(--out);color:#fff;border-radius:6px;padding:1px 6px;margin-left:6px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="st"></div>
+<nav id="nav"></nav>
+<div class="ov" id="m" onclick="if(event.target==this)closeM()"><div class="sh" id="sh"></div></div>
+<script>
+var KEY="hisobkitob_v1",CUR=["UZS","USD"],TABS=[["bosh","🏠","Bosh"],["pul","💵","Pul"],["mijoz","👥","Mijozlar"],["ombor","📦","Ombor"],["xodim","👷","Xodimlar"],["yana","⚙️","Yana"]];
+var tab="bosh",q="",od=false,mon=today().slice(0,7),CL=60,FOK,FDEL;
+var db={tx:[],debt:[],stock:[],emp:[],cl:[],pin:""};
+try{var s0=localStorage.getItem(KEY);if(s0)db=Object.assign(db,JSON.parse(s0))}catch(e){}
+function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function mig(){db.tx.forEach(function(a){a.t=a.t=="kirim"?"k":a.t=="chiqim"?"x":a.t});
+ db.cl.forEach(function(c){c.c=c.c||"UZS";c.l=c.l||[]});
+ db.stock.forEach(function(s){s.p=s.p||0;s.min=s.min||0});
+ db.emp.forEach(function(e){if(!e.l){e.l=[];if(e.k)e.l.push({t:"k",s:e.k,d:today()});if(e.a)e.l.push({t:"a",s:e.a,d:today()})}})}
+mig();
+function $(i){return document.getElementById(i)}
+function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function num(s){return parseFloat(String(s).replace(/\s/g,"").replace(",","."))||0}
+function f(x){return (Math.round(x*100)/100).toLocaleString("ru-RU")}
+var SB_U="https://spikpvjdtlwauynlmles.supabase.co",SB_K="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNwaWtwdmpkdGx3YXV5bmxtbGVzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIxMDM4NDcsImV4cCI6MjEwNzY3OTg0N30.78B3Nd7CVOAtywsPIJgOZb_mvHfxk8b88G86XHD9z7g",COLS=["tx","debt","stock","emp","cl"],PN="",last={},dirty=0,ver=0,tmr;
+try{PN=localStorage.getItem("hk_pin")||""}catch(e){}
+function st(t){$("st").textContent=t}
+function rpc(fn,b){return fetch(SB_U+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:SB_K,Authorization:"Bearer "+SB_K,"Content-Type":"application/json"},body:JSON.stringify(b)}).then(function(r){return r.text().then(function(t){if(!r.ok)throw t||String(r.status);return t?JSON.parse(t):null})})}
+function pieces(){var m={},meta={};COLS.forEach(function(c){var a=db[c],n=Math.max(1,Math.ceil(a.length/100));meta[c]=n;for(var i=0;i<n;i++)m[c+"_"+i]=a.slice(i*100,i*100+100)});m.meta=meta;return m}
+function bad(e){if(/pin/i.test(String(e))){PN="";try{localStorage.removeItem("hk_pin")}catch(x){}st("⚠️ PIN xato");ask();return 1}st("⚠️ offlayn")}
+function push(){if(!PN)return;var m=pieces(),v0=ver,ks=Object.keys(m).filter(function(k){return last[k]!==JSON.stringify(m[k])});if(!ks.length){dirty=0;st("☁️ ulangan");return}st("⏳ saqlanmoqda…");
+ Promise.all(ks.map(function(k){return rpc("hk_set",{p:PN,k:k,v:m[k]}).then(function(){last[k]=JSON.stringify(m[k])})})).then(function(){if(ver==v0)dirty=0;st("☁️ ulangan")}).catch(bad)}
+function pull(){if(!PN||dirty)return;rpc("hk_get",{p:PN}).then(function(rows){var R={};(rows||[]).forEach(function(r){R[r.key]=r.value});
+ if(!R.meta){dirty=1;push();return}
+ try{if(!localStorage.getItem("hk_linked")){localStorage.setItem("hk_backup",localStorage.getItem(KEY)||"");localStorage.setItem("hk_linked","1")}}catch(e){}
+ var ch=0;COLS.forEach(function(c){var a=[],n=R.meta[c]||1;for(var i=0;i<n;i++)a=a.concat(R[c+"_"+i]||[]);if(JSON.stringify(a)!==JSON.stringify(db[c])){ch=1;db[c]=a}});
+ Object.keys(R).forEach(function(k){last[k]=JSON.stringify(R[k])});
+ if(ch){mig();try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}if(!$("m").classList.contains("on")&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||""))draw()}
+ st("☁️ ulangan")}).catch(bad)}
+function ask(){var p=prompt("PIN kodni kiriting");PN=(p||"").trim();if(PN){try{localStorage.setItem("hk_pin",PN)}catch(e){}pull()}else st("⚠️ PIN kiritilmadi")}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}dirty=1;ver++;clearTimeout(tmr);tmr=setTimeout(push,700)}
+function sum(a,fn){var o={};a.forEach(function(x){var r=fn(x);if(r)o[r[0]]=(o[r[0]]||0)+r[1]});return o}
+function fmt(o){var k=Object.keys(o).filter(function(c){return Math.abs(o[c])>0.001});return k.length?k.map(function(c){return f(o[c])+" "+c}).join("<br>"):"0"}
+function cb(c){var b=0;(c.l||[]).forEach(function(x){b+=x.t=="s"?x.s:-x.s});return b}
+function ec(e){var k=0,a=0;(e.l||[]).forEach(function(x){if(x.t=="k")k+=x.s;else a+=x.s});return{k:k,a:a,due:e.r*k-a}}
+function openM(h){$("sh").innerHTML=h;$("m").className="ov on"}
+function closeM(){$("m").className="ov"}
+function form(title,fs,ok,del,aft){var h='<h3>'+title+'</h3>';
+ fs.forEach(function(x){var id='f_'+x[0],v=x[3]==null?"":x[3],oc=x[5]?' on'+(x[2]=="sel"?'change':'input')+'="'+x[5]+'"':'';
+  h+='<label>'+x[1]+(x[2]=="sel"?'<select id="'+id+'"'+oc+'>'+x[4].map(function(o){var a=Array.isArray(o)?o:[o,o];return'<option value="'+esc(a[0])+'"'+(a[0]==v?' selected':'')+'>'+esc(a[1])+'</option>'}).join("")+'</select>':'<input id="'+id+'" type="'+(x[2]=="num"?"text":x[2])+'"'+(x[2]=="num"?' inputmode="decimal"':'')+' value="'+esc(v)+'"'+oc+'>')+'</label>'});
+ h+='<div class="row"><button class="b" onclick="FOK()">Saqlash</button>'+(del?'<button class="b d" onclick="FDEL()">O‘chirish</button>':'')+'<button class="b g" onclick="closeM()">Bekor</button></div>';
+ FOK=function(){var o={};fs.forEach(function(x){var e=$("f_"+x[0]).value.trim();o[x[0]]=x[2]=="num"?num(e):e});if(ok(o)===false)return;save();closeM();draw();if(aft)aft()};
+ FDEL=function(){if(confirm("O‘chirilsinmi?")){del();save();closeM();draw()}};
+ openM(h)}
+function draw(){$("app").innerHTML=V[tab]();$("nav").innerHTML=TABS.map(function(t){return'<button class="'+(t[0]==tab?"on":"")+'" onclick="go(\''+t[0]+'\')"><span>'+t[1]+'</span>'+t[2]+'</button>'}).join("")}
+function go(t){tab=t;q="";CL=60;draw();scrollTo(0,0)}
+function dq(){$("lst").innerHTML=({pul:Lpul,mijoz:Lmijoz})[tab]()}
+function fab(fn){return'<button class="fab" onclick="'+fn+'">+</button>'}
+var V={
+bosh:function(){var m=today().slice(0,7),P=function(t,mm){return sum(db.tx,function(a){return a.t==t&&(!mm||a.d.slice(0,7)==m)?[a.c,a.s]:0})},i0=P("k"),o0=P("x"),bal={};
+ CUR.forEach(function(c){bal[c]=(i0[c]||0)-(o0[c]||0)});
+ var cd=sum(db.cl,function(c){var b=cb(c);return b>0?[c.c,b]:0}),dm=sum(db.debt,function(a){return!a.p&&a.dr=="men"?[a.c,a.s]:0}),dt=sum(db.debt,function(a){return!a.p&&a.dr=="menga"?[a.c,a.s]:0}),ep=sum(db.emp,function(e){var d=ec(e).due;return d>0?[e.c,d]:0}),low=db.stock.filter(function(s){return s.min&&s.q<=s.min});
+ return'<h2>📒 Hisob-kitob</h2><div class="c"><h4>Kassa</h4><div class="big">'+fmt(bal)+'</div></div><div class="gr"><div class="c"><h4>Shu oy kirim</h4><b class="in">'+fmt(P("k",1))+'</b></div><div class="c"><h4>Shu oy chiqim</h4><b class="out">'+fmt(P("x",1))+'</b></div><div class="c"><h4>Mijozlar qarzi</h4><b class="in">'+fmt(cd)+'</b></div><div class="c"><h4>Xodimlarga</h4><b class="out">'+fmt(ep)+'</b></div><div class="c"><h4>Men beraman</h4><b class="out">'+fmt(dm)+'</b></div><div class="c"><h4>Menga beradi</h4><b class="in">'+fmt(dt)+'</b></div></div>'+(low.length?'<div class="c"><h4>Kam qolgan tovar</h4>'+low.map(function(s){return'<div class="it"><b>'+esc(s.w)+'</b><b class="out">'+f(s.q)+' '+esc(s.u)+'</b></div>'}).join("")+'</div>':'')+'<div class="row"><button class="b" onclick="tx(null,\'k\')">+ Kirim</button><button class="b" style="background:var(--out)" onclick="tx(null,\'x\')">+ Chiqim</button></div>'},
+pul:function(){return'<h2>Pul harakati</h2><div class="row"><input type="month" id="mon" value="'+mon+'" onchange="mon=this.value||mon;dq()"><input placeholder="Qidirish" value="'+esc(q)+'" oninput="q=this.value.toLowerCase();dq()"></div><div id="lst">'+Lpul()+'</div>'+fab("tx()")},
+mijoz:function(){return'<h2>Mijozlar</h2><input placeholder="Qidirish: ism, telefon, manzil" value="'+esc(q)+'" oninput="q=this.value.toLowerCase();CL=60;dq()" style="margin:0 0 8px"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" style="width:auto;margin:0" onchange="od=this.checked;dq()"'+(od?" checked":"")+'> Faqat qarzdorlar</label><div id="lst">'+Lmijoz()+'</div>'+fab("cform()")},
+ombor:function(){var h='<h2>Ombor</h2><div class="c">';
+ db.stock.forEach(function(s,i){var low=s.min&&s.q<=s.min;h+='<div class="it" onclick="sform('+i+')"><div><b>'+esc(s.w)+'</b>'+(low?'<span class="tag">kam</span>':'')+'<small>'+(s.p?f(s.p)+' / ':'')+esc(s.u)+'</small></div><div><b class="'+(low?"out":"")+'">'+f(s.q)+' '+esc(s.u)+'</b><br><button class="s" onclick="event.stopPropagation();sadj('+i+',1)">+ Kirim</button><button class="s" onclick="event.stopPropagation();sadj('+i+',-1)">− Chiqim</button></div></div>'});
+ return h+(db.stock.length?"":'<p class="mut">Hozircha tovar yo‘q. + tugmasini bosing.</p>')+'</div>'+fab("sform()")},
+xodim:function(){var h='<h2>Xodimlar</h2><div class="c">';
+ db.emp.forEach(function(e,i){var x=ec(e);h+='<div class="it" onclick="edet('+i+')"><div><b>'+esc(e.w)+'</b><small>'+f(e.r)+' '+e.c+' / kun · '+f(x.k)+' kun · avans '+f(x.a)+'</small></div><div><b class="'+(x.due>0?"out":"in")+'">'+f(x.due)+' '+e.c+'</b></div></div>'});
+ return h+(db.emp.length?"":'<p class="mut">Xodim yo‘q. + tugmasini bosing.</p>')+'</div>'+fab("eform()")},
+yana:function(){var h='<h2>Yana</h2><div class="c"><h4>Qarz daftari</h4>';
+ db.debt.forEach(function(a,i){h+='<div class="it" style="'+(a.p?"opacity:.45":"")+'" onclick="dform('+i+')"><div><b>'+esc(a.w)+'</b><small>'+(a.dr=="men"?"Men beraman":"Menga beradi")+' · '+esc(a.m||"")+' · '+a.d+'</small></div><div class="'+(a.dr=="men"?"out":"in")+'"><b>'+f(a.s)+' '+a.c+'</b></div></div>'});
+ return h+'<button class="s" style="margin:8px 0 0" onclick="dform()">+ Qarz qo‘shish</button></div><div class="c"><h4>Kalkulyator</h4><input id="ex" placeholder="masalan: 120*45+3000" oninput="cx()"><div class="big" id="cr">0</div><br><input id="a1" inputmode="decimal" placeholder="Maydon (m²)" oninput="cm()"><input id="p1" inputmode="decimal" placeholder="1 m² narxi" oninput="cm()"><input id="z1" inputmode="decimal" placeholder="Zahira % (ixtiyoriy)" oninput="cm()"><div class="big" id="cm">0</div></div><div class="c"><h4>Mijozlarni ko‘chirib qo‘yish</h4><textarea id="bl" rows="4" placeholder="Har qatorda bittadan: Ism, telefon, manzil, izoh"></textarea><button class="b" style="margin-top:8px" onclick="bulk()">Hammasini qo‘shish</button></div><div class="c"><h4>Zaxira va himoya</h4><textarea id="bk" rows="3" placeholder="Tiklash uchun JSON shu yerga"></textarea><div class="row" style="margin-top:8px"><button class="b g" onclick="exp()">Nusxa olish</button><button class="b g" onclick="imp()">Tiklash</button><button class="b g" onclick="pin()">PIN</button></div></div>'}
+};
+function Lpul(){var l=[];db.tx.forEach(function(a,i){if(a.d.slice(0,7)==mon&&(!q||(a.m||"").toLowerCase().indexOf(q)>-1))l.push([a,i])});
+ l.sort(function(a,b){return a[0].d<b[0].d?1:a[0].d>b[0].d?-1:b[1]-a[1]});
+ var k=sum(l,function(p){return p[0].t=="k"?[p[0].c,p[0].s]:0}),x=sum(l,function(p){return p[0].t=="x"?[p[0].c,p[0].s]:0});
+ var h='<div class="gr"><div class="c"><h4>Kirim</h4><b class="in">'+fmt(k)+'</b></div><div class="c"><h4>Chiqim</h4><b class="out">'+fmt(x)+'</b></div></div><div class="c">';
+ l.forEach(function(p){var a=p[0];h+='<div class="it" onclick="tx('+p[1]+')"><div><b>'+esc(a.m||(a.t=="k"?"Kirim":"Chiqim"))+'</b><small>'+a.d+'</small></div><div class="'+(a.t=="k"?"in":"out")+'"><b>'+(a.t=="k"?"+":"−")+f(a.s)+' '+a.c+'</b></div></div>'});
+ return h+(l.length?"":'<p class="mut">Bu oyda yozuv yo‘q</p>')+'</div>'}
+function Lmijoz(){var a=[];db.cl.forEach(function(c,i){if((!q||(c.w+" "+c.p+" "+c.a).toLowerCase().indexOf(q)>-1)&&(!od||cb(c)>0))a.push([c,i])});
+ var h='<div class="c"><h4>Mijozlar: '+a.length+' / '+db.cl.length+'</h4>';
+ a.slice(0,CL).forEach(function(p){var c=p[0],b=cb(c);h+='<div class="it" onclick="cdet('+p[1]+')"><div><b>'+esc(c.w)+'</b><small>'+esc([c.p,c.a].filter(Boolean).join(" · "))+'</small></div><div>'+(Math.abs(b)>0.001?'<b class="'+(b>0?"out":"in")+'">'+f(b)+' '+c.c+'</b>':'<span class="mut">—</span>')+'</div></div>'});
+ if(a.length>CL)h+='<button class="s" style="width:100%;margin:8px 0 0" onclick="CL+=60;dq()">Yana ko‘rsatish ('+(a.length-CL)+')</button>';
+ return h+(a.length?"":'<p class="mut">Hech narsa topilmadi</p>')+'</div>'}
+function tx(i,t){var a=i==null?{t:t||"k",c:"UZS",d:today()}:db.tx[i];
+ form(i==null?"Yangi yozuv":"Tahrirlash",[["t","Turi","sel",a.t,[["k","Kirim"],["x","Chiqim"]]],["s","Summa","num",a.s],["c","Valyuta","sel",a.c,CUR],["d","Sana","date",a.d],["m","Izoh","text",a.m]],function(o){if(!o.s||!o.d)return false;if(i==null)db.tx.push(o);else db.tx[i]=o},i==null?0:function(){db.tx.splice(i,1)})}
+function cform(i){var c=i==null?{c:"UZS",l:[]}:db.cl[i];
+ form(i==null?"Yangi mijoz":"Tahrirlash",[["w","Ism","text",c.w],["p","Telefon","tel",c.p],["a","Manzil / obyekt","text",c.a],["m","Izoh","text",c.m],["c","Qarz valyutasi","sel",c.c,CUR]],function(o){if(!o.w)return false;o.l=c.l;if(i==null)db.cl.push(o);else db.cl[i]=o},i==null?0:function(){db.cl.splice(i,1)},i==null?0:function(){cdet(i)})}
+function cdet(i){var c=db.cl[i],b=cb(c),h='<h3>'+esc(c.w)+'</h3><p class="mut" style="margin:0 0 8px">'+esc([c.p,c.a,c.m].filter(Boolean).join(" · "))+'</p><div class="big '+(b>0?"out":"in")+'">'+f(b)+' '+c.c+'</div><small class="mut">'+(b>0?"Qarzdor":"Qarz yo‘q")+'</small><div class="row" style="margin-top:12px"><button class="b" onclick="csale('+i+')">Sotuv</button><button class="b" onclick="cpay('+i+')">To‘lov</button></div><div class="row"><button class="b g" onclick="cform('+i+')">Tahrirlash</button>'+(c.p?'<a class="b g" style="text-align:center;text-decoration:none" href="tel:'+c.p.replace(/[^0-9+]/g,"")+'">📞 Qo‘ng‘iroq</a>':'')+'<button class="b g" onclick="closeM()">Yopish</button></div>',n=0;
+ for(var j=c.l.length-1;j>=0&&n<40;j--,n++){var x=c.l[j];h+='<div class="it" style="cursor:default"><div>'+esc(x.m||(x.t=="s"?"Sotuv":"To‘lov"))+'<small>'+x.d+'</small></div><div class="'+(x.t=="s"?"out":"in")+'"><b>'+(x.t=="s"?"+":"−")+f(x.s)+'</b><button class="s" onclick="cdel('+i+','+j+')">✕</button></div></div>'}
+ openM(h)}
+function cdel(i,j){if(!confirm("Yozuv o‘chirilsinmi?"))return;var x=db.cl[i].l[j];if(x.tn){var s=db.stock.filter(function(s){return s.w==x.tn})[0];if(s)s.q+=x.n}db.cl[i].l.splice(j,1);save();draw();cdet(i)}
+function sp(){var k=$("f_tv").value,n=num($("f_n").value);if(k!==""&&n&&db.stock[k].p)$("f_s").value=db.stock[k].p*n}
+function csale(i){var c=db.cl[i];form("Sotuv: "+esc(c.w),[["tv","Tovar (ombordan)","sel","",[["","— tovarsiz —"]].concat(db.stock.map(function(s,k){return[String(k),s.w+" ("+f(s.q)+" "+s.u+")"]})),"sp()"],["n","Soni","num","","","sp()"],["s","Summa ("+c.c+")","num"],["d","Sana","date",today()],["m","Izoh","text"]],function(o){if(!o.s)return false;var e={t:"s",s:o.s,m:o.m,d:o.d};if(o.tv!==""){var st=db.stock[o.tv];if(o.n){st.q-=o.n;e.tn=st.w;e.n=o.n}e.m=e.m||st.w+(o.n?" × "+o.n:"")}c.l.push(e)},0,function(){cdet(i)})}
+function cpay(i){var c=db.cl[i];form("To‘lov: "+esc(c.w),[["s","Summa ("+c.c+")","num"],["d","Sana","date",today()],["m","Izoh","text"],["k","Kassaga kirim yozilsinmi?","sel","1",[["1","Ha"],["0","Yo‘q"]]]],function(o){if(!o.s)return false;c.l.push({t:"p",s:o.s,m:o.m,d:o.d});if(o.k=="1")db.tx.push({t:"k",s:o.s,c:c.c,d:o.d,m:"To‘lov: "+c.w})},0,function(){cdet(i)})}
+function sform(i){var s=i==null?{}:db.stock[i];form(i==null?"Yangi tovar":"Tahrirlash",[["w","Nomi","text",s.w],["u","Birlik (qop, kg, m²)","text",s.u],["p","Sotish narxi (1 birlik)","num",s.p],["min","Kam qolsa ogohlantirish","num",s.min],["q","Qoldiq","num",s.q]],function(o){if(!o.w)return false;if(i==null)db.stock.push(o);else db.stock[i]=o},i==null?0:function(){db.stock.splice(i,1)})}
+function sadj(i,sg){form(sg>0?"Kirim: "+esc(db.stock[i].w):"Chiqim: "+esc(db.stock[i].w),[["n","Miqdor","num"]],function(o){if(!o.n)return false;db.stock[i].q+=sg*o.n})}
+function eform(i){var e=i==null?{c:"UZS",l:[]}:db.emp[i];form(i==null?"Yangi xodim":"Tahrirlash",[["w","Ism","text",e.w],["r","Kunlik haq","num",e.r],["c","Valyuta","sel",e.c,CUR]],function(o){if(!o.w)return false;o.l=e.l;if(i==null)db.emp.push(o);else db.emp[i]=o},i==null?0:function(){db.emp.splice(i,1)},i==null?0:function(){edet(i)})}
+function edet(i){var e=db.emp[i],x=ec(e),h='<h3>'+esc(e.w)+'</h3><p class="mut" style="margin:0 0 8px">'+f(e.r)+' '+e.c+' / kun · '+f(x.k)+' kun · avans '+f(x.a)+'</p><div class="big '+(x.due>0?"out":"in")+'">'+f(x.due)+' '+e.c+'</div><small class="mut">'+(x.due>0?"Xodimga berish kerak":"Hisob teng yoki ortiqcha berilgan")+'</small><div class="row" style="margin-top:12px"><button class="b" onclick="eadd('+i+',\'k\')">+ Ish kuni</button><button class="b" onclick="eadd('+i+',\'a\')">+ Avans / to‘lov</button></div><div class="row"><button class="b g" onclick="eform('+i+')">Tahrirlash</button><button class="b g" onclick="closeM()">Yopish</button></div>',n=0;
+ for(var j=e.l.length-1;j>=0&&n<40;j--,n++){var y=e.l[j];h+='<div class="it" style="cursor:default"><div>'+(y.t=="k"?"Ish kuni":"Avans / to‘lov")+'<small>'+y.d+'</small></div><div><b>'+(y.t=="k"?f(y.s)+" kun":f(y.s)+" "+e.c)+'</b><button class="s" onclick="edel('+i+','+j+')">✕</button></div></div>'}
+ openM(h)}
+function eadd(i,t){form(t=="k"?"Ish kuni":"Avans / to‘lov",[["s",t=="k"?"Necha kun":"Summa","num",t=="k"?1:""],["d","Sana","date",today()]],function(o){if(!o.s)return false;db.emp[i].l.push({t:t,s:o.s,d:o.d})},0,function(){edet(i)})}
+function edel(i,j){if(confirm("Yozuv o‘chirilsinmi?")){db.emp[i].l.splice(j,1);save();draw();edet(i)}}
+function dform(i){var a=i==null?{dr:"men",c:"UZS",d:today()}:db.debt[i];form(i==null?"Yangi qarz":"Tahrirlash",[["dr","Turi","sel",a.dr,[["men","Men qarzdorman"],["menga","Menga qarzdor"]]],["w","Kim bilan","text",a.w],["s","Summa","num",a.s],["c","Valyuta","sel",a.c,CUR],["d","Sana","date",a.d],["m","Izoh / qaytarish sanasi","text",a.m],["p","Holati","sel",a.p?"1":"",[["","Ochiq"],["1","To‘langan"]]]],function(o){if(!o.w||!o.s)return false;o.p=!!o.p;if(i==null)db.debt.push(o);else db.debt[i]=o},i==null?0:function(){db.debt.splice(i,1)})}
+function bulk(){var k=0;$("bl").value.split("\n").forEach(function(l){var p=l.split(/[,;\t]/).map(function(x){return x.trim()});if(p[0]){db.cl.push({w:p[0],p:p[1]||"",a:p[2]||"",m:p[3]||"",c:"UZS",l:[]});k++}});if(k){save();alert(k+" ta mijoz qo‘shildi");go("mijoz")}}
+function cx(){var e=$("ex").value,r="…";if(/^[0-9+\-*\/().,\s%]+$/.test(e)){try{var y=Function('"use strict";return ('+e.replace(/,/g,".")+')')();if(isFinite(y))r=f(y)}catch(x){}}$("cr").textContent=r}
+function cm(){$("cm").textContent=f(num($("a1").value)*num($("p1").value)*(1+num($("z1").value)/100))}
+function exp(){var t=JSON.stringify(db);$("bk").value=t;try{navigator.clipboard.writeText(t)}catch(e){}}
+function imp(){try{db=Object.assign({tx:[],debt:[],stock:[],emp:[],cl:[],pin:""},JSON.parse($("bk").value));mig();save();draw()}catch(e){alert("JSON xato")}}
+function pin(){var n=prompt("Yangi PIN kod (kamida 4 belgi):");if(n&&n.trim().length>=4){n=n.trim();rpc("hk_pin",{p:PN,n:n}).then(function(){PN=n;try{localStorage.setItem("hk_pin",PN)}catch(e){}alert("PIN almashtirildi. Boshqa qurilmalarda yangi PIN so‘raladi.")}).catch(function(){alert("Xato, qayta urinib ko‘ring")})}}
+draw();
+if(PN)pull();else ask();
+setInterval(pull,20000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)pull()});
+</script>
+</body>
+</html>
