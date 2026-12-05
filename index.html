@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Hisob-kitob</title>
+<title>Omborchi</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -98,7 +98,7 @@ var V={
 bosh:function(){var m=today().slice(0,7),P=function(t,mm){return sum(db.tx,function(a){return a.t==t&&(!mm||a.d.slice(0,7)==m)?[a.c,a.s]:0})},i0=P("k"),o0=P("x"),bal={};
  CUR.forEach(function(c){bal[c]=(i0[c]||0)-(o0[c]||0)});
  var cd=sum(db.cl,function(c){var b=cb(c);return b>0?[c.c,b]:0}),dm=sum(db.debt,function(a){return!a.p&&a.dr=="men"?[a.c,a.s]:0}),dt=sum(db.debt,function(a){return!a.p&&a.dr=="menga"?[a.c,a.s]:0}),ep=sum(db.emp,function(e){var d=ec(e).due;return d>0?[e.c,d]:0}),low=db.stock.filter(function(s){return s.min&&s.q<=s.min});
- return'<h2>📒 Hisob-kitob</h2><div class="c"><h4>Kassa</h4><div class="big">'+fmt(bal)+'</div></div><div class="gr"><div class="c"><h4>Shu oy kirim</h4><b class="in">'+fmt(P("k",1))+'</b></div><div class="c"><h4>Shu oy chiqim</h4><b class="out">'+fmt(P("x",1))+'</b></div><div class="c"><h4>Mijozlar qarzi</h4><b class="in">'+fmt(cd)+'</b></div><div class="c"><h4>Xodimlarga</h4><b class="out">'+fmt(ep)+'</b></div><div class="c"><h4>Men beraman</h4><b class="out">'+fmt(dm)+'</b></div><div class="c"><h4>Menga beradi</h4><b class="in">'+fmt(dt)+'</b></div></div>'+(low.length?'<div class="c"><h4>Kam qolgan tovar</h4>'+low.map(function(s){return'<div class="it"><b>'+esc(s.w)+'</b><b class="out">'+f(s.q)+' '+esc(s.u)+'</b></div>'}).join("")+'</div>':'')+'<div class="row"><button class="b" onclick="tx(null,\'k\')">+ Kirim</button><button class="b" style="background:var(--out)" onclick="tx(null,\'x\')">+ Chiqim</button></div>'},
+ return'<h2>📦 Omborchi</h2><div class="c"><h4>Kassa</h4><div class="big">'+fmt(bal)+'</div></div><div class="gr"><div class="c"><h4>Shu oy kirim</h4><b class="in">'+fmt(P("k",1))+'</b></div><div class="c"><h4>Shu oy chiqim</h4><b class="out">'+fmt(P("x",1))+'</b></div><div class="c"><h4>Mijozlar qarzi</h4><b class="in">'+fmt(cd)+'</b></div><div class="c"><h4>Xodimlarga</h4><b class="out">'+fmt(ep)+'</b></div><div class="c"><h4>Men beraman</h4><b class="out">'+fmt(dm)+'</b></div><div class="c"><h4>Menga beradi</h4><b class="in">'+fmt(dt)+'</b></div></div>'+(low.length?'<div class="c"><h4>Kam qolgan tovar</h4>'+low.map(function(s){return'<div class="it"><b>'+esc(s.w)+'</b><b class="out">'+f(s.q)+' '+esc(s.u)+'</b></div>'}).join("")+'</div>':'')+'<div class="row"><button class="b" onclick="tx(null,\'k\')">+ Kirim</button><button class="b" style="background:var(--out)" onclick="tx(null,\'x\')">+ Chiqim</button></div>'},
 pul:function(){return'<h2>Pul harakati</h2><div class="row"><input type="month" id="mon" value="'+mon+'" onchange="mon=this.value||mon;dq()"><input placeholder="Qidirish" value="'+esc(q)+'" oninput="q=this.value.toLowerCase();dq()"></div><div id="lst">'+Lpul()+'</div>'+fab("tx()")},
 mijoz:function(){return'<h2>Mijozlar</h2><input placeholder="Qidirish: ism, telefon, manzil" value="'+esc(q)+'" oninput="q=this.value.toLowerCase();CL=60;dq()" style="margin:0 0 8px"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" style="width:auto;margin:0" onchange="od=this.checked;dq()"'+(od?" checked":"")+'> Faqat qarzdorlar</label><div id="lst">'+Lmijoz()+'</div>'+fab("cform()")},
 ombor:function(){var h='<h2>Ombor</h2><div class="c">';
