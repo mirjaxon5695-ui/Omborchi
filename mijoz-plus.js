@@ -1,10 +1,10 @@
 /* Omborchi: mijozlar qidiruvi (ism / telefon) + joyida tezkor to‘lov */
 var KK=1,QM="";
-function qm(c){var t=(c.w+" "+(c.p||"")+" "+(c.a||"")).toLowerCase();if(t.indexOf(q)>-1)return true;var d=q.replace(/\D/g,"");return d.length>=3&&(c.p||"").replace(/\D/g,"").indexOf(d)>-1}
+function qm(c){var t=(c.w+" "+(c.p||"")+" "+(c.a||"")+" "+(c.v||"")).toLowerCase();if(t.indexOf(q)>-1)return true;var d=q.replace(/\D/g,"");return d.length>=3&&(c.p||"").replace(/\D/g,"").indexOf(d)>-1}
 function Lmijoz(){var a=[];db.cl.forEach(function(c,i){if((!q||qm(c))&&(!od||cb(c)>0))a.push([c,i])});
  var h='<div class="c"><h4>Mijozlar: '+a.length+' / '+db.cl.length+'</h4>'+(QM?'<p class="in" style="margin:0 0 8px"><b>'+esc(QM)+'</b></p>':'');
  a.slice(0,CL).forEach(function(p){var c=p[0],b=cb(c);
-  h+='<div class="it" onclick="cdet('+p[1]+')"><div><b>'+esc(c.w)+'</b><small>'+esc([c.p,c.a].filter(Boolean).join(" · "))+'</small></div><div>'+(Math.abs(b)>0.001?'<b class="'+(b>0?"out":"in")+'">'+f(b)+' '+c.c+'</b>'+(b>0?'<small>qarz</small>':''):'<span class="mut">—</span>')+'</div></div>';
+  h+='<div class="it" onclick="cdet('+p[1]+')"><div><b>'+esc(c.w)+'</b><small>'+esc([c.p,c.v,c.a].filter(Boolean).join(" · "))+'</small></div><div>'+(Math.abs(b)>0.001?'<b class="'+(b>0?"out":"in")+'">'+f(b)+' '+c.c+'</b>'+(b>0?'<small>qarz</small>':''):'<span class="mut">—</span>')+'</div></div>';
   if(q&&b>0.001)h+='<div class="row" style="margin:0 0 10px"><input id="qp'+p[1]+'" inputmode="decimal" placeholder="To‘lov summasi" onkeydown="if(event.key===\'Enter\')qpay('+p[1]+')"><button class="b" onclick="qpay('+p[1]+')">To‘lov</button></div>'});
  if(a.length>CL)h+='<button class="s" style="width:100%;margin:8px 0 0" onclick="CL+=60;dq()">Yana ko‘rsatish ('+(a.length-CL)+')</button>';
  return h+(a.length?"":'<p class="mut">Hech narsa topilmadi</p>')+'</div>'}
