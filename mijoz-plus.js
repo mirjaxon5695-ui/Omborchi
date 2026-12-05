@@ -17,3 +17,12 @@ function qpay(i){var c=db.cl[i],e=$("qp"+i);if(!c||!e)return;var s=num(e.value),
  save();dq()}
 V.mijoz=function(){return'<h2>Mijozlar</h2><input placeholder="Ism yoki telefon raqamini yozing" value="'+esc(q)+'" oninput="q=this.value.toLowerCase();QM=\'\';CL=60;dq()" style="margin:0 0 8px"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" style="width:auto;margin:0" onchange="od=this.checked;dq()"'+(od?" checked":"")+'> Faqat qarzdorlar</label><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" style="width:auto;margin:0" onchange="KK=this.checked?1:0"'+(KK?" checked":"")+'> To‘lov kassaga ham yozilsin</label><div id="lst">'+Lmijoz()+'</div>'+fab("cform()")};
 var _go=go;go=function(t){QM="";_go(t)};
+/* Ombor: birlik tugmalari (dona, quti, metr, kg) */
+var UN=["dona","quti","metr","kg"];
+var _sf=sform;
+sform=function(i){_sf(i);var e=$("f_u");if(!e||!e.parentNode)return;
+ var lab=e.parentNode,w=document.createElement("div"),bs=[];
+ w.className="row";w.style.margin="-4px 0 12px";
+ function mk(){var v=e.value.trim().toLowerCase();bs.forEach(function(b){var on=b.textContent==v;b.style.background=on?"var(--ac)":"none";b.style.color=on?"#fff":"var(--tx)"})}
+ UN.forEach(function(u){var b=document.createElement("button");b.type="button";b.className="s";b.textContent=u;b.style.margin="0";b.style.padding="9px 4px";b.onclick=function(){e.value=u;mk()};bs.push(b);w.appendChild(b)});
+ lab.parentNode.insertBefore(w,lab.nextSibling);e.oninput=mk;mk()};
