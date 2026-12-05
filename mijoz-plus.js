@@ -26,3 +26,15 @@ sform=function(i){_sf(i);var e=$("f_u");if(!e||!e.parentNode)return;
  function mk(){var v=e.value.trim().toLowerCase();bs.forEach(function(b){var on=b.textContent==v;b.style.background=on?"var(--ac)":"none";b.style.color=on?"#fff":"var(--tx)"})}
  UN.forEach(function(u){var b=document.createElement("button");b.type="button";b.className="s";b.textContent=u;b.style.margin="0";b.style.padding="9px 4px";b.onclick=function(){e.value=u;mk()};bs.push(b);w.appendChild(b)});
  lab.parentNode.insertBefore(w,lab.nextSibling);e.oninput=mk;mk()};
+/* Ombor: raqamli qator (tez miqdor) + "hozir -> keyin" qoldiq */
+function nrow(e,cb){var w=document.createElement("div");w.className="row";w.style.cssText="margin:-4px 0 12px";
+ [1,5,10,50,100].forEach(function(k){var b=document.createElement("button");b.type="button";b.className="s";b.textContent="+"+k;b.style.cssText="margin:0;padding:9px 2px";b.onclick=function(){e.value=String(Math.round((num(e.value)+k)*1000)/1000);cb()};w.appendChild(b)});
+ var z=document.createElement("button");z.type="button";z.className="s";z.textContent="0";z.style.cssText="margin:0;padding:9px 2px";z.onclick=function(){e.value="";cb()};w.appendChild(z);
+ e.parentNode.parentNode.insertBefore(w,e.parentNode.nextSibling);e.oninput=cb}
+var _sa=sadj;
+sadj=function(i,sg){_sa(i,sg);var e=$("f_n"),s=db.stock[i];if(!e||!s||!e.parentNode)return;
+ var inf=document.createElement("div");inf.style.cssText="margin:-4px 0 10px;font-size:13px";
+ function up(){var n=num(e.value),q0=s.q||0,r=q0+sg*n,u=esc(s.u||"");inf.innerHTML='Hozir: <b>'+f(q0)+' '+u+'</b>'+(n?' → keyin: <b class="'+(r<0?"out":"in")+'">'+f(r)+' '+u+'</b>':'')}
+ nrow(e,up);e.parentNode.parentNode.insertBefore(inf,e.parentNode.nextSibling);up()};
+var _sf2=sform;
+sform=function(i){_sf2(i);var e=$("f_q");if(e&&e.parentNode)nrow(e,function(){})};
